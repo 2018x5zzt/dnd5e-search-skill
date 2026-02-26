@@ -1,0 +1,27 @@
+# Data source (cloned repos, raw data)
+data-source/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Node
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Build artifacts
+dist/
+build/
+*.zip
+
+# Tool generated
+.spec-workflow/
