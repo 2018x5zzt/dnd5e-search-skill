@@ -1,5 +1,5 @@
 ---
-name: DND 5e 规则百科
+name: dnd5e-search
 version: 1.0.0
 description: 检索和回答 DND 5e 规则、法术、职业、怪物、物品等问题，支持模糊匹配、车卡辅助、升级指导和遭遇设计。基于「5e不全书」中文翻译资源。
 author: 2018x5zzt
