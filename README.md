@@ -92,6 +92,8 @@ python3 ~/.claude/skills/dnd5e-search/setup.py --source /path/to/DND5e_chm
 
 安装并初始化数据后，在 Claude Code 中直接提问即可：
 
+> 💡 首次使用时，Skill 会自动运行数据初始化（克隆数据源 + HTML→Markdown 转换），大约需要 1-3 分钟。后续使用无需重复此流程，即问即答。
+
 ```
 "我是德鲁伊，面前有个30尺峡谷怎么过？"
 "4人5级队伍进入了一座废弃神殿，帮我设计一场中等难度的不死生物遭遇战"
