@@ -1,5 +1,9 @@
 # Data source (cloned repos, raw data)
 data-source/
+.data-source/
+
+# Generated resources (created by setup.py, not tracked in git)
+dnd5e-search/resources/
 
 # OS files
 .DS_Store

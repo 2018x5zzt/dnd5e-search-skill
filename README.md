@@ -1,29 +1,163 @@
-# DND 5e Search Skill
+# DND 5e 规则百科 Skill
 
-一个 Claude Code Skill，让 AI 成为你的 DND 5e 规则百科。
+一个 [Claude Code Skill](https://docs.anthropic.com/en/docs/claude-code)，让 AI 成为你的 DND 5e 规则顾问。基于「5e不全书」中文翻译资源，涵盖 30+ 本规则书。
 
 ## 功能
 
-基于「5e不全书」中文翻译资源，提供以下能力：
+- **法术查询** — 按名称（中/英文）精确查找或按描述模糊匹配
+- **职业与子职业** — 核心特性、各等级能力、子职业（原型）
+- **种族特性** — 属性加值、特殊能力、语言
+- **装备与魔法物品** — 武器、护甲、冒险装备、魔法物品
+- **规则裁定** — 战斗、施法、状态效果等规则详解
+- **车卡辅助** — 引导种族/职业/背景选择，计算属性值
+- **升级指导** — 每级新能力、ASI 与专长建议
+- **遭遇设计**（DM 向）— 按队伍等级推荐怪物，计算遭遇难度
+- **跨书检索** — 汇总同一主题在不同规则书中的内容
 
-- 法术查询（支持模糊匹配）
-- 职业/子职业能力查询
-- 种族特性查询
-- 装备/魔法物品查询
-- 规则裁定查询
-- 车卡辅助
-- 升级指导与加点推荐
-- 怪物推荐与遭遇设计（DM 向）
-- 跨书检索与规则对比
+## 安装
+
+### 方式一：手动安装
+
+1. 克隆本仓库到本地：
+
+```bash
+git clone https://github.com/2018x5zzt/dnd5e-search-skill.git
+```
+
+2. 将 `dnd5e-search/` 目录复制到你的 Claude Code Skills 目录：
+
+```bash
+cp -r dnd5e-search-skill/dnd5e-search ~/.claude/skills/dnd5e-search
+```
+
+3. 首次使用时，Skill 会自动检测数据是否就绪。如果 `resources/` 目录不存在，Claude 会运行 `setup.py` 自动完成数据初始化（克隆数据源 + HTML→Markdown 转换）。
+
+### 方式二：使用已有数据源
+
+如果你已经有「5e不全书」的本地副本，可以跳过克隆直接指定路径：
+
+```bash
+python3 ~/.claude/skills/dnd5e-search/setup.py --source /path/to/DND5e_chm
+```
+
+### 手动初始化
+
+也可以手动运行初始化脚本：
+
+```bash
+# 自动克隆数据源并转换
+python3 ~/.claude/skills/dnd5e-search/setup.py
+
+# 如果 resources/ 已存在，脚本会自动跳过
+# 如需重新生成，先删除 resources/ 目录
+```
+
+## 使用示例
+
+安装并初始化数据后，在 Claude Code 中直接提问即可：
+
+```
+"火球术的详细描述是什么？"
+"法师5级有哪些新能力？"
+"有什么能让人飞起来的法术？"
+"帮我车一个半精灵游荡者"
+"4人5级队伍，设计一个中等难度的遭遇"
+"比较 PHB 和 TCoE 中游荡者的区别"
+"CR 5 左右的不死生物有哪些？"
+```
+
+## 技术架构与设计决策
+
+### 为什么需要 HTML→Markdown 转换？
+
+本 Skill 的数据来源「5e不全书」是一套 CHM 格式的中文翻译资源，内部以 Word 导出的 HTML 文件存储。这些 HTML 文件包含大量 Microsoft Office（MSO）专有标签和样式信息，导致极低的内容密度。
+
+实测数据：原始 HTML 文件 90% 是 MSO 垃圾标签（3环.html 456KB，纯文本仅 42KB，信噪比 10%）。直接让 Claude 读 HTML 会浪费 10 倍 token，不可行。网上没有现成的 CHM 阅读 Skill。
+
+因此，本项目采用「首次使用时自动转换」的架构：
+
+1. `setup.py` 自动克隆数据源仓库（`git clone --depth 1`）
+2. 使用纯 Python 标准库的 `HTMLToMarkdownConverter` 批量转换 HTML→Markdown
+3. 转换后的 Markdown 文件存放在 `resources/` 目录，供 Claude 直接检索
+4. `resources/` 不纳入 git 版本控制（在 `.gitignore` 中排除），避免仓库体积膨胀
+
+### 转换器特性
+
+`HTMLToMarkdownConverter` 基于 Python 标准库 `html.parser`，零外部依赖：
+
+- 自动剥离 MSO 条件注释（`<!--[if ...]>...<![endif]-->`）和无用标签（`<style>`、`<script>` 等）
+- 支持标题（h1-h6）、粗体、斜体、表格、有序/无序列表的 Markdown 转换
+- 处理 HTML 实体引用和字符引用
+- 后处理阶段清理多余空行、残留格式标记
+- 实测转换 3563 个文件，跳过 69 个无用目录（模板、附件等）
+
+### 检索策略
+
+Claude 通过 SKILL.md 中定义的检索策略访问数据：
+
+1. 根据问题类型定位目标目录（法术→`魔法/法术详述/`，职业→`职业/`，怪物→`怪物图鉴/`）
+2. 使用 Glob 按文件名匹配，或 Read 直接读取已知文件
+3. 精确查找未命中时，使用 Grep 在 `resources/` 下模糊搜索关键词（同时搜索中英文）
+4. 跨书检索时分别查询后汇总
 
 ## 数据来源
 
-[5e不全书](https://github.com/Josanshuo/DND5e_chm) — DND 5e 已翻译资源整合
+数据来自 [5e不全书](https://github.com/Josanshuo/DND5e_chm)（Josanshuo 维护的 DND 5e 中文翻译资源），涵盖以下规则书：
 
-## 安装使用
+| 缩写 | 规则书名称 |
+|------|-----------|
+| PHB | 玩家手册 |
+| DMG | 城主指南 |
+| MM | 怪物图鉴 |
+| TCoE | 塔莎的万事坩埚 |
+| XGtE | 珊娜萨的万事指南 |
+| MotM | 魔邓肯出品：多元宇宙的怪物 |
+| MToF | 魔邓肯的众敌卷册 |
+| VGtM | 瓦罗怪物指南 |
+| SCAG | 剑湾冒险者指南 |
+| EGtW | 荒洲探险家指南 |
+| E:RftLW | 艾伯伦：从终末战争中崛起 |
+| VRGtR | 范·里希腾的鸦阁魔域指南 |
+| FToD | 费资本的巨龙宝库 |
+| BGG | 毕格比巨献：巨人之荣耀 |
+| SCC | 斯翠海文：混沌研习 |
+| GGtR | 拉尼卡公会长指南 |
+| MOoT | 塞洛斯之神话奥德赛 |
+| SAG | 星界冒险者指南 |
+| UA | Unearthed Arcana 测试内容 |
+| — | 以及更多模组、异界传送等补充内容 |
 
-> TODO: 待完善
+## 项目结构
+
+```
+DND5e-search-skill/
+├── README.md                  # 本文件
+├── .gitignore
+├── dnd5e-search/              # Skill 主目录（复制到 ~/.claude/skills/）
+│   ├── SKILL.md               # Skill 定义文件（YAML frontmatter + 检索策略）
+│   ├── setup.py               # 数据初始化脚本（克隆 + HTML→MD 转换）
+│   └── resources/             # 转换后的 Markdown 数据（自动生成，不纳入 git）
+│       ├── 玩家手册/
+│       │   ├── 种族/
+│       │   ├── 职业/
+│       │   ├── 魔法/法术详述/  # 按环位分文件（戏法.md, 1环.md, ...9环.md）
+│       │   ├── 装备/
+│       │   └── 战斗/
+│       ├── 城主指南/
+│       ├── 怪物图鉴/
+│       ├── 塔莎的万事坩埚/
+│       ├── 施法者速查/
+│       └── ...其他 30+ 本规则书/
+└── scripts/
+    └── convert_html_to_md.py  # 独立转换脚本（开发用）
+```
+
+## 前置要求
+
+- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) CLI
+- Python 3.6+（用于运行 `setup.py`，仅使用标准库）
+- Git（用于克隆数据源仓库）
 
 ## 许可证
 
-MIT License
+MIT

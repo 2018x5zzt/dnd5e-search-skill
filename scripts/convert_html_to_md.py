@@ -94,10 +94,12 @@ class HTMLToMarkdownConverter(HTMLParser):
         text = re.sub(r'(?<!\*)\*\s*\*(?!\*)', '', text)
         # 标题行内换行合并为空格
         text = re.sub(r'(#{1,6} .+)\n([^\n#])', r'\1 \2', text)
+        # 去除行尾空白（必须在合并空行之前，将纯空格行变为空行）
+        text = re.sub(r'[ \t]+\n', '\n', text)
+        # 清理纯空白行（只含空格/制表符的行）
+        text = re.sub(r'\n[ \t]+\n', '\n\n', text)
         # 合并连续空行为最多两个换行
         text = re.sub(r'\n{3,}', '\n\n', text)
-        # 去除行尾空白
-        text = re.sub(r'[ \t]+\n', '\n', text)
         # 去除开头和结尾空白
         text = text.strip()
         return text
