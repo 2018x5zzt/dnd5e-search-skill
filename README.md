@@ -16,41 +16,75 @@
 
 ## 安装
 
-### 方式一：手动安装
+### 快速安装（推荐）
 
-1. 克隆本仓库到本地：
+一条命令完成安装：
+
+```bash
+git clone https://github.com/2018x5zzt/dnd5e-search-skill.git && \
+  cp -r dnd5e-search-skill/dnd5e-search ~/.claude/skills/dnd5e-search
+```
+
+安装完成后，首次在 Claude Code 中提问 DND 相关问题时，Skill 会自动检测数据状态并运行初始化。
+
+### 手动分步安装
+
+如果你更喜欢逐步操作：
+
+1. 克隆本仓库：
 
 ```bash
 git clone https://github.com/2018x5zzt/dnd5e-search-skill.git
 ```
 
-2. 将 `dnd5e-search/` 目录复制到你的 Claude Code Skills 目录：
+2. 复制 Skill 到 Claude Code Skills 目录：
 
 ```bash
 cp -r dnd5e-search-skill/dnd5e-search ~/.claude/skills/dnd5e-search
 ```
 
-3. 首次使用时，Skill 会自动检测数据是否就绪。如果 `resources/` 目录不存在，Claude 会运行 `setup.py` 自动完成数据初始化（克隆数据源 + HTML→Markdown 转换）。
+3. （可选）手动运行数据初始化，而不是等 Claude 自动触发：
 
-### 方式二：使用已有数据源
+```bash
+python3 ~/.claude/skills/dnd5e-search/setup.py
+```
 
-如果你已经有「5e不全书」的本地副本，可以跳过克隆直接指定路径：
+### 使用已有数据源
+
+如果你已经有「5e不全书」的本地副本（CHM 解压后的 HTML 文件），可以跳过克隆直接指定路径：
 
 ```bash
 python3 ~/.claude/skills/dnd5e-search/setup.py --source /path/to/DND5e_chm
 ```
 
-### 手动初始化
+### 数据初始化说明
 
-也可以手动运行初始化脚本：
+初始化脚本 `setup.py` 会自动完成以下工作：
 
-```bash
-# 自动克隆数据源并转换
-python3 ~/.claude/skills/dnd5e-search/setup.py
+1. 从 GitHub 克隆「5e不全书」数据仓库（约 500MB，使用 `--depth 1` 浅克隆）
+2. 遍历所有 HTML 文件，使用内置转换器转换为 Markdown
+3. 输出到 `resources/` 目录（约 3563 个 MD 文件）
 
-# 如果 resources/ 已存在，脚本会自动跳过
-# 如需重新生成，先删除 resources/ 目录
+整个过程约需 1-3 分钟（取决于网络速度）。如果 `resources/` 已存在且包含 MD 文件，脚本会自动跳过。如需重新生成，先删除 `resources/` 目录再运行。
+
+### 验证安装
+
+安装完成后，在 Claude Code 中输入以下问题验证：
+
 ```
+"火球术的详细描述是什么？"
+```
+
+如果 Claude 能返回火球术的完整法术描述（包括环位、施法时间、伤害等），说明安装成功。
+
+### 常见问题
+
+| 问题 | 解决方案 |
+|------|---------|
+| `setup.py` 报错 "未找到 git" | 请先安装 Git：`brew install git`（macOS）或 `apt install git`（Linux） |
+| 克隆速度慢或超时 | 使用 `--source` 参数指定本地已有的数据源目录 |
+| Claude 没有识别到 Skill | 确认 `~/.claude/skills/dnd5e-search/SKILL.md` 文件存在 |
+| 查询结果为空 | 检查 `~/.claude/skills/dnd5e-search/resources/` 目录是否包含 `.md` 文件 |
 
 ## 使用示例
 
